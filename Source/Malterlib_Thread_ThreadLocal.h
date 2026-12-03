@@ -121,15 +121,15 @@ namespace NMib
 			void f_ReinitForThread();
 			void f_DestroyForThread();
 
-			t_CData *f_Get();
-			t_CData *f_TryGet();
-			t_CData *f_GetForThread(umint _ThreadID);
-			t_CData *f_TryGetForThread(umint _ThreadID);
+			DMibReturnsThreadLocal t_CData *f_Get();
+			DMibReturnsThreadLocal t_CData *f_TryGet();
+			DMibReturnsGivenThreadLocal t_CData *f_GetForThread(umint _ThreadID);
+			DMibReturnsGivenThreadLocal t_CData *f_TryGetForThread(umint _ThreadID);
 			bool f_IsValid();
 
-			inline_small operator t_CData * ();
-			inline_small t_CData *operator -> ();
-			inline_small t_CData &operator & ();
+			DMibReturnsThreadLocal inline_small operator t_CData * ();
+			DMibReturnsThreadLocal inline_small t_CData *operator -> ();
+			DMibReturnsThreadLocal inline_small t_CData &operator & ();
 
 			static constexpr EThreadLocalFlag mc_Flags = t_Flags;
 
@@ -140,7 +140,7 @@ namespace NMib
 			// Disable copy
 			TCThreadLocal(TCThreadLocal const &_Other);
 			TCThreadLocal &operator = (TCThreadLocal const &_Other);
-			inline_never t_CData *fp_GetNew();
+			DMibReturnsThreadLocal inline_never t_CData *fp_GetNew();
 		};
 
 		template <typename t_CData, EThreadLocalFlag t_Flags = EThreadLocalFlag_None>
@@ -170,15 +170,15 @@ namespace NMib
 			void f_ReinitForThread();
 			void f_DestroyForThread();
 
-			t_CData *f_Get();
-			t_CData *f_TryGet();
-			t_CData *f_GetForThread(umint _ThreadID);
-			t_CData *f_TryGetForThread(umint _ThreadID);
+			DMibReturnsThreadLocal t_CData *f_Get();
+			DMibReturnsThreadLocal t_CData *f_TryGet();
+			DMibReturnsGivenThreadLocal t_CData *f_GetForThread(umint _ThreadID);
+			DMibReturnsGivenThreadLocal t_CData *f_TryGetForThread(umint _ThreadID);
 			bool f_IsValid();
 
-			inline_small operator t_CData * ();
-			inline_small t_CData *operator -> ();
-			inline_small t_CData &operator & ();
+			DMibReturnsThreadLocal inline_small operator t_CData * ();
+			DMibReturnsThreadLocal inline_small t_CData *operator -> ();
+			DMibReturnsThreadLocal inline_small t_CData &operator & ();
 
 			static constexpr EThreadLocalFlag mc_Flags = t_Flags;
 
@@ -193,7 +193,7 @@ namespace NMib
 			// Disable copy
 			TCThreadLocalDynamic(TCThreadLocalDynamic const &_Other);
 			TCThreadLocalDynamic &operator = (TCThreadLocalDynamic const &_Other);
-			inline_never t_CData *fp_GetNew();
+			DMibReturnsThreadLocal inline_never t_CData *fp_GetNew();
 		};
 	}
 }

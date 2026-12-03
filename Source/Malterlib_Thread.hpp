@@ -1287,6 +1287,7 @@ namespace NMib::NThread
 		}
 		pData = (t_CData *)f_CreateData(nullptr, false, NSys::fg_Thread_GetCurrentUID());
 		fg_GetSys()->f_ThreadLocalSet((void *)m_Storage, pData);
+		// NOLINTNEXTLINE(malterlib-thread-local-storage): the thread-local storage primitive, an axiom no list proves: the calling thread's data, made and stored in its slot here
 		return pData;
 	}
 
@@ -1602,6 +1603,7 @@ namespace NMib::NThread
 		}
 		pData = (t_CData *)f_CreateData(nullptr, false, NSys::fg_Thread_GetCurrentUID());
 		fg_GetSys()->f_ThreadLocalSet((void *)m_Storage, pData);
+		// NOLINTNEXTLINE(malterlib-thread-local-storage): the thread-local storage primitive, an axiom no list proves: the calling thread's data, made and stored in its slot here
 		return pData;
 	}
 

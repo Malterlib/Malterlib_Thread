@@ -821,6 +821,7 @@ namespace NMib
 
 			DMibFastCheck(pThreadLocal->m_ThreadLocals.f_IsPosValid(_pStorageIndex->m_iThreadLocal));
 
+			// NOLINTNEXTLINE(malterlib-thread-local-storage): the thread-local storage primitive under TCThreadLocal, an axiom no list proves: the calling thread's slot of the thread-local context
 			return pThreadLocal->m_ThreadLocals.f_GetArray()[_pStorageIndex->m_iThreadLocal].m_pPtr;
 		}
 
