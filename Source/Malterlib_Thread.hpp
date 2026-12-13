@@ -42,18 +42,20 @@ namespace NMib::NThread
 		{
 			umint Target = fg_Min((umint)(uint32)Old + (umint)_nToSignal, (umint)m_Maximum);
 			Delta = (uint32)Target - (uint32)Old;
-			if (Delta == 0)
-				return;
 
-			// Release publishes the tokens; the old value carries the waiter
-			// count atomically with the hand-over, and nothing but futex wakes
-			// may happen after this succeeds (see class comment)
+			// A relaxed load can still show a full semaphore after a waiter takes a token.
+			// Compare-exchange lets us retry with the updated count. Even when the count stays
+			// unchanged, the release lets a later waiter acquire writes made before the signal.
+			//
+			// The release publishes the tokens. Old holds the waiter count captured atomically
+			// with the handover. Once the exchange succeeds, only futex wakes are allowed
+			// (see the class comment).
 			if (m_Data.f_CompareExchangeWeak(Old, (Old & ~mcp_ValueMask) | (uint64)(uint32)Target, NAtomic::gc_MemoryOrder_Release, NAtomic::gc_MemoryOrder_Relaxed))
 				break;
 		}
 
 		uint32 nWaiters = (uint32)(Old >> 32);
-		if (nWaiters != 0) [[unlikely]]
+		if (Delta != 0 && nWaiters != 0) [[unlikely]]
 			fp_WakeSlow(Delta, nWaiters);
 	}
 
@@ -134,24 +136,20 @@ namespace NMib::NThread
 		uint32 Old = m_State.f_Load(NAtomic::gc_MemoryOrder_Relaxed);
 		while (true)
 		{
-			if (Old & mcp_FlagSignaled)
-				return;
-
-			// Advance the generation, set the signaled flag and take the waiters
-			// flag in one operation; the old value carries the waiters flag and
-			// nothing but futex wakes may happen after this succeeds (see class
-			// comment). The waiter bits sit below mcp_GenerationOne, so the
-			// generation add cannot carry into them.
-			if
-			(
-				m_State.f_CompareExchangeWeak(Old, ((Old + mcp_GenerationOne) & ~mcp_FlagWaiters) | mcp_FlagSignaled, NAtomic::gc_MemoryOrder_AcquireRelease, NAtomic::gc_MemoryOrder_Relaxed)
-			)
-			{
+			// A relaxed load can still show the event signaled after a reset. Compare-exchange
+			// lets us retry with the updated state.
+			//
+			// For an unsignaled event, one atomic operation advances the generation, sets the
+			// signaled flag and clears the waiters flag, preserving its previous value in Old.
+			// Both flags sit below mcp_GenerationOne, so the generation increment cannot carry
+			// into them. Once the exchange succeeds, only futex wakes are allowed
+			// (see the class comment).
+			uint32 New = (Old & mcp_FlagSignaled) ? Old : ((Old + mcp_GenerationOne) & ~mcp_FlagWaiters) | mcp_FlagSignaled;
+			if (m_State.f_CompareExchangeWeak(Old, New, NAtomic::gc_MemoryOrder_AcquireRelease, NAtomic::gc_MemoryOrder_Relaxed))
 				break;
-			}
 		}
 
-		if (Old & mcp_FlagWaiters) [[unlikely]]
+		if ((Old & (mcp_FlagSignaled | mcp_FlagWaiters)) == mcp_FlagWaiters) [[unlikely]]
 			fp_WakeAllSlow();
 	}
 
