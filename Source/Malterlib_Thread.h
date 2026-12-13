@@ -67,7 +67,7 @@ namespace NMib::NThread
 		// Implemented in the Core platform layer
 		void fp_WaitSlow();
 		bool fp_WaitTimeoutSlow(fp64 _Timeout);
-		void fp_WakeSlow(uint32 _Delta, uint32 _nWaiters);
+		static void fsp_WakeSlow(uint32 volatile *_pValue, uint32 _Delta, uint32 _nWaiters);
 
 		static constexpr uint64 mcp_ValueMask = TCLimitsInt<uint32>::mc_Max;
 		static constexpr uint64 mcp_WaiterOne = uint64(1) << 32;
@@ -125,7 +125,7 @@ namespace NMib::NThread
 		// Implemented in the Core platform layer
 		void fp_WaitSlow();
 		bool fp_WaitTimeoutSlow(fp64 _Timeout);
-		void fp_WakeAllSlow();
+		static void fsp_WakeAllSlow(uint32 volatile *_pState);
 
 		static constexpr uint32 mcp_FlagSignaled = 0x1;
 		static constexpr uint32 mcp_FlagWaiters = 0x2;

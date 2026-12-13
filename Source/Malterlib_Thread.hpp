@@ -36,6 +36,9 @@ namespace NMib::NThread
 
 	inline void CSemaphoreAggregate::f_Signal(int _nToSignal)
 	{
+		// A waiter can take a token and destroy the semaphore before this thread issues the futex wake.
+		uint32 volatile *pValue = fp_GetFutexWord();
+
 		uint64 Old = m_Data.f_Load(NAtomic::gc_MemoryOrder_Relaxed);
 		uint32 Delta;
 		while (true)
@@ -56,7 +59,7 @@ namespace NMib::NThread
 
 		uint32 nWaiters = (uint32)(Old >> 32);
 		if (Delta != 0 && nWaiters != 0) [[unlikely]]
-			fp_WakeSlow(Delta, nWaiters);
+			fsp_WakeSlow(pValue, Delta, nWaiters);
 	}
 
 	inline void CSemaphoreAggregate::f_Signal()
@@ -133,6 +136,9 @@ namespace NMib::NThread
 
 	inline void CEventAggregate::f_SetSignaled()
 	{
+		// A waiter can observe the signal and destroy the event before this thread issues the futex wake.
+		uint32 volatile *pState = (uint32 volatile *)&m_State;
+
 		uint32 Old = m_State.f_Load(NAtomic::gc_MemoryOrder_Relaxed);
 		while (true)
 		{
@@ -150,7 +156,7 @@ namespace NMib::NThread
 		}
 
 		if ((Old & (mcp_FlagSignaled | mcp_FlagWaiters)) == mcp_FlagWaiters) [[unlikely]]
-			fp_WakeAllSlow();
+			fsp_WakeAllSlow(pState);
 	}
 
 	inline void CEventAggregate::f_ResetSignaled()
