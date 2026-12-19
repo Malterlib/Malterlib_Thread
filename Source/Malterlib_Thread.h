@@ -1008,7 +1008,7 @@ namespace NMib::NStorage
 				requires (NTraits::cIsPlacementNewConstructibleWith<t_CType, tfp_CParams...>)
 			;
 
-			mark_nodebug mark_artificial inline_always t_CType *f_Get();
+			DMibReturnsPart() mark_nodebug mark_artificial inline_always t_CType *f_Get();
 
 			TCIntrusiveRefCount<t_Options> m_RefCount;
 
@@ -1036,7 +1036,7 @@ namespace NMib::NStorage
 				requires (NTraits::cIsPlacementNewConstructibleWith<t_CType, tfp_CParams...>)
 			;
 
-			mark_nodebug mark_artificial inline_always t_CType *f_Get();
+			DMibReturnsPart() mark_nodebug mark_artificial inline_always t_CType *f_Get();
 
 			TCIntrusiveRefCount<t_Options> m_RefCount;
 
