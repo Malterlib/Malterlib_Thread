@@ -1233,16 +1233,16 @@ namespace NMib::NThread
 		if constexpr ((mc_Flags & EThreadLocalFlag_Inherit) != 0)
 			m_Flags |= EThreadLocalInterfaceFlag_Inherit;
 
-		m_Storage = (umint)fg_GetSys()->f_ThreadLocalAlloc(*this, m_ThreadLocalLocal);
+		m_pStorage = fg_GetSys()->f_ThreadLocalAlloc(*this, m_ThreadLocalLocal);
 	}
 
 	template <typename t_CData, typename t_CAllocator, EThreadLocalFlag t_Flags>
 	void TCThreadLocal<t_CData, t_CAllocator, t_Flags>::f_Destroy()
 	{
-		if (m_Storage)
+		if (m_pStorage)
 		{
-			fg_GetSys()->f_ThreadLocalFree(*this, (void *)m_Storage);
-			m_Storage = 0;
+			fg_GetSys()->f_ThreadLocalFree(*this, m_pStorage);
+			m_pStorage = nullptr;
 		}
 	}
 
@@ -1269,14 +1269,14 @@ namespace NMib::NThread
 			else
 				return NSys::fg_Thread_GetLocal(m_ThreadLocalLocal) != nullptr;
 		}
-		//t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet((void *)m_Storage));
+		//t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet(m_pStorage));
 		//return pData != 0;
 	}
 
 	template <typename t_CData, typename t_CAllocator, EThreadLocalFlag t_Flags>
 	inline_never t_CData *TCThreadLocal<t_CData, t_CAllocator, t_Flags>::fp_GetNew()
 	{
-		t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet((void *)m_Storage));
+		t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet(m_pStorage));
 		if (pData)
 		{
 			if constexpr ((mc_Flags & EThreadLocalFlag_FastThreadLocal) != 0)
@@ -1286,7 +1286,7 @@ namespace NMib::NThread
 			return pData;
 		}
 		pData = (t_CData *)f_CreateData(nullptr, false, NSys::fg_Thread_GetCurrentUID());
-		fg_GetSys()->f_ThreadLocalSet((void *)m_Storage, pData);
+		fg_GetSys()->f_ThreadLocalSet(m_pStorage, pData);
 		// NOLINTNEXTLINE(malterlib-thread-local-storage): the thread-local storage primitive, an axiom no list proves: the calling thread's data, made and stored in its slot here
 		return pData;
 	}
@@ -1321,7 +1321,7 @@ namespace NMib::NThread
 		{
 			if (pData) [[likely]]
 			{
-				//DMibFastCheck(((t_CData *)fg_GetSys()->f_ThreadLocalGet((void *)m_Storage)) == pData);
+				//DMibFastCheck(((t_CData *)fg_GetSys()->f_ThreadLocalGet(m_pStorage)) == pData);
 				return pData;
 			}
 			return fp_GetNew();
@@ -1377,13 +1377,13 @@ namespace NMib::NThread
 	template <typename t_CData, typename t_CAllocator, EThreadLocalFlag t_Flags>
 	inline_small void TCThreadLocal<t_CData, t_CAllocator, t_Flags>::f_ReinitForThread()
 	{
-		return fg_GetSys()->f_ThreadLocalReinitForThread((void *)m_Storage);
+		return fg_GetSys()->f_ThreadLocalReinitForThread(m_pStorage);
 	}
 
 	template <typename t_CData, typename t_CAllocator, EThreadLocalFlag t_Flags>
 	inline_small void TCThreadLocal<t_CData, t_CAllocator, t_Flags>::f_DestroyForThread()
 	{
-		return fg_GetSys()->f_ThreadLocalDestroyForThread((void *)m_Storage);
+		return fg_GetSys()->f_ThreadLocalDestroyForThread(m_pStorage);
 	}
 
 	template <typename t_CData, typename t_CAllocator, EThreadLocalFlag t_Flags>
@@ -1549,16 +1549,16 @@ namespace NMib::NThread
 		if constexpr ((mc_Flags & EThreadLocalFlag_Inherit) != 0)
 			m_Flags |= EThreadLocalInterfaceFlag_Inherit;
 
-		m_Storage = (umint)fg_GetSys()->f_ThreadLocalAlloc(*this, m_ThreadLocalLocal);
+		m_pStorage = fg_GetSys()->f_ThreadLocalAlloc(*this, m_ThreadLocalLocal);
 	}
 
 	template <typename t_CData, EThreadLocalFlag t_Flags>
 	void TCThreadLocalDynamic<t_CData, t_Flags>::f_Destroy()
 	{
-		if (m_Storage)
+		if (m_pStorage)
 		{
-			fg_GetSys()->f_ThreadLocalFree(*this, (void *)m_Storage);
-			m_Storage = 0;
+			fg_GetSys()->f_ThreadLocalFree(*this, m_pStorage);
+			m_pStorage = nullptr;
 		}
 	}
 
@@ -1585,14 +1585,14 @@ namespace NMib::NThread
 			else
 				return NSys::fg_Thread_GetLocal(m_ThreadLocalLocal) != nullptr;
 		}
-		//t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet((void *)m_Storage));
+		//t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet(m_pStorage));
 		//return pData != 0;
 	}
 
 	template <typename t_CData, EThreadLocalFlag t_Flags>
 	inline_never t_CData *TCThreadLocalDynamic<t_CData, t_Flags>::fp_GetNew()
 	{
-		t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet((void *)m_Storage));
+		t_CData *pData = ((t_CData *)fg_GetSys()->f_ThreadLocalGet(m_pStorage));
 		if (pData)
 		{
 			if constexpr ((mc_Flags & EThreadLocalFlag_FastThreadLocal) != 0)
@@ -1602,7 +1602,7 @@ namespace NMib::NThread
 			return pData;
 		}
 		pData = (t_CData *)f_CreateData(nullptr, false, NSys::fg_Thread_GetCurrentUID());
-		fg_GetSys()->f_ThreadLocalSet((void *)m_Storage, pData);
+		fg_GetSys()->f_ThreadLocalSet(m_pStorage, pData);
 		// NOLINTNEXTLINE(malterlib-thread-local-storage): the thread-local storage primitive, an axiom no list proves: the calling thread's data, made and stored in its slot here
 		return pData;
 	}
@@ -1610,13 +1610,13 @@ namespace NMib::NThread
 	template <typename t_CData, EThreadLocalFlag t_Flags>
 	inline_small void TCThreadLocalDynamic<t_CData, t_Flags>::f_ReinitForThread()
 	{
-		return fg_GetSys()->f_ThreadLocalReinitForThread((void *)m_Storage);
+		return fg_GetSys()->f_ThreadLocalReinitForThread(m_pStorage);
 	}
 
 	template <typename t_CData, EThreadLocalFlag t_Flags>
 	inline_small void TCThreadLocalDynamic<t_CData, t_Flags>::f_DestroyForThread()
 	{
-		return fg_GetSys()->f_ThreadLocalDestroyForThread((void *)m_Storage);
+		return fg_GetSys()->f_ThreadLocalDestroyForThread(m_pStorage);
 	}
 
 	template <typename t_CData, EThreadLocalFlag t_Flags>
@@ -1649,7 +1649,7 @@ namespace NMib::NThread
 		{
 			if (pData) [[likely]]
 			{
-				//DMibFastCheck(((t_CData *)fg_GetSys()->f_ThreadLocalGet((void *)m_Storage)) == pData);
+				//DMibFastCheck(((t_CData *)fg_GetSys()->f_ThreadLocalGet(m_pStorage)) == pData);
 				return pData;
 			}
 			return fp_GetNew();
