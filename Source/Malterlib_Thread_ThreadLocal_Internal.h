@@ -73,7 +73,7 @@ namespace NMib
 			};
 
 			CStorageIndex *f_Alloc(NThread::CThreadLocalInterface &_Interface, umint &_ThreadLocalLocal);
-			void f_Free(NThread::CThreadLocalInterface &_Interface, CStorageIndex *_pStorageIndex);
+			void f_Free(NThread::CThreadLocalInterface &_Interface, DMibUnlinksEntry CStorageIndex *_pStorageIndex);
 			void f_ReinitForThread(CStorageIndex *_pStorageIndex);
 			void f_DestroyForThread(CStorageIndex *_pStorageIndex);
 			void f_CreateThread(umint _ThreadID, umint _ParentThread);

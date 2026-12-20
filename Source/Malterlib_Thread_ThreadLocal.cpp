@@ -438,7 +438,7 @@ namespace NMib
 			}
 		}
 
-		void CThreadLocalContext::f_Free(NThread::CThreadLocalInterface &_Interface, CStorageIndex *_pStorageIndex)
+		void CThreadLocalContext::f_Free(NThread::CThreadLocalInterface &_Interface, DMibUnlinksEntry CStorageIndex *_pStorageIndex)
 		{
 			DMibLock(mp_LockContext);
 			//DMibDTraceSafe("{} - {} = {}" DMibNewLine, DMibPFunction, _pStorageIndex->m_iThreadLocal, mp_ThreadLocal_DestroyOrder.f_GetLen());
