@@ -33,7 +33,7 @@ namespace NMib::NThread
 
 	template <typename t_CData>
 	template <typename tf_FFunctor>
-	DMibSuppressThreadSanitizer constexpr void TCSequenceLock<t_CData>::f_Mutate(tf_FFunctor &&_fMutate, NAtomic::EMemoryOrder _Order)
+	DMibSuppressThreadSanitizer constexpr void TCSequenceLock<t_CData>::f_Mutate(DMibRunsGivenFunctionInPlace tf_FFunctor &&_fMutate, NAtomic::EMemoryOrder _Order)
 	{
 		[[maybe_unused]] auto SequencePreWrite = mp_Sequence.f_FetchAdd(1, fg_Max(_Order, NAtomic::gc_MemoryOrder_AcquireRelease));
 

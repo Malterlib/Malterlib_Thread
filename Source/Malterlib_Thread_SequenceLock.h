@@ -19,7 +19,7 @@ namespace NMib::NThread
 		constexpr t_CData f_Load(NAtomic::EMemoryOrder _Order = NAtomic::gc_MemoryOrder_Acquire) const;
 
 		template <typename tf_FFunctor>
-		constexpr void f_Mutate(tf_FFunctor &&_fMutate, NAtomic::EMemoryOrder _Order = NAtomic::gc_MemoryOrder_Acquire);
+		constexpr void f_Mutate(DMibRunsGivenFunctionInPlace tf_FFunctor &&_fMutate, NAtomic::EMemoryOrder _Order = NAtomic::gc_MemoryOrder_Acquire);
 
 	private:
 		NAtomic::TCAtomic<umint> mp_Sequence;
