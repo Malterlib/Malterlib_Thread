@@ -206,7 +206,7 @@ namespace NMib::NThread
 	}
 
 	template <typename t_CLock>
-	inline TCScopeLock<t_CLock>::TCScopeLock(t_CLock &_Lock)
+	inline TCScopeLock<t_CLock>::TCScopeLock(DMibKeepsArgument t_CLock &_Lock)
 		: mp_Lock(_Lock)
 	{
 		_Lock.f_Lock();

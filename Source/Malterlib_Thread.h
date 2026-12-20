@@ -162,7 +162,7 @@ namespace NMib::NThread
 	template <typename t_CLock>
 	struct TCScopeLock
 	{
-		inline_small TCScopeLock(t_CLock &_Lock);
+		inline_small TCScopeLock(DMibKeepsArgument t_CLock &_Lock);
 		inline_small ~TCScopeLock();
 
 	private:
