@@ -35,7 +35,7 @@ namespace NMib
 			{
 				struct CCompare
 				{
-					inline_small umint const &operator () (CPerThread const &_Node) const;
+					inline_small umint const &operator () (DMibReturnsPart() CPerThread const &_Node) const;
 				};
 
 				struct CPointer

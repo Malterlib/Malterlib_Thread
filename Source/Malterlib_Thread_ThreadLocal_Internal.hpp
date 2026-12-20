@@ -5,7 +5,7 @@
 
 namespace NMib::NPrivate
 {
-	inline umint const &CThreadLocalContext::CPerThread::CCompare::operator () (CPerThread const &_Node) const
+	inline umint const &CThreadLocalContext::CPerThread::CCompare::operator () (DMibReturnsPart() CPerThread const &_Node) const
 	{
 		return _Node.m_ThreadID;
 	}
