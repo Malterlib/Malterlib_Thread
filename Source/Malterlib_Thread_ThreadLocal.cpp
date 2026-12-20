@@ -881,7 +881,7 @@ namespace NMib
 		return NPrivate::g_ThreadLocalContext->f_Alloc(_Interface, _ThreadLocalLocal);
 	}
 
-	void CSystem::f_ThreadLocalFree(NThread::CThreadLocalInterface &_Interface, void *_pStorageIndex)
+	void CSystem::f_ThreadLocalFree(NThread::CThreadLocalInterface &_Interface, DMibUnlinksEntry void *_pStorageIndex)
 	{
 		NPrivate::g_ThreadLocalContext->f_Free(_Interface, (NPrivate::CThreadLocalContext::CStorageIndex *)_pStorageIndex);
 	}
