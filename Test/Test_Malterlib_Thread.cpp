@@ -405,10 +405,10 @@ namespace
 		static void fs_IncMalterlibStorage();
 
 		template <typename tf_CFunctor>
-		static void fs_CallFunctor(tf_CFunctor _Functor);
+		static void fs_CallFunctor(DMibRunsGivenFunctionInPlace tf_CFunctor _Functor);
 
 		template <typename tf_CFunctor>
-		static void fs_CallFunctor2(tf_CFunctor _Functor);
+		static void fs_CallFunctor2(DMibRunsGivenFunctionInPlace tf_CFunctor _Functor);
 
 		void f_DoTests();
 	};
@@ -488,13 +488,13 @@ namespace
 	}
 
 	template <typename tf_CFunctor>
-	void CThread_Tests::fs_CallFunctor(tf_CFunctor _Functor)
+	void CThread_Tests::fs_CallFunctor(DMibRunsGivenFunctionInPlace tf_CFunctor _Functor)
 	{
 		_Functor();
 	}
 
 	template <typename tf_CFunctor>
-	void CThread_Tests::fs_CallFunctor2(tf_CFunctor _Functor)
+	void CThread_Tests::fs_CallFunctor2(DMibRunsGivenFunctionInPlace tf_CFunctor _Functor)
 	{
 		_Functor();
 		_Functor();
