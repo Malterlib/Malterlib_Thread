@@ -1751,6 +1751,60 @@ namespace
 					NMib::NSys::fg_Thread_FreeLocal(ThreadLocals[iLocal]);
 			};
 
+#		if defined(DPlatformFamily_Linux) && defined(DMibPSupportThreadLocalDestructors)
+			DMibTestSuite("Set another thread's value with a destructor")
+			{
+				static constinit NMib::NAtomic::TCAtomic<void *> s_pDestroyed{nullptr};
+				s_pDestroyed = nullptr;
+
+				// The first key of a block that the thread has not used yet
+				NMib::NContainer::TCVector<umint> ThreadLocals;
+				umint iThreadLocal;
+				do
+				{
+					iThreadLocal = NMib::NSys::fg_Thread_AllocLocalWithDestructor
+						(
+							[](void *_pData)
+							{
+								s_pDestroyed = _pData;
+							}
+						)
+					;
+					ThreadLocals.f_InsertLast(iThreadLocal);
+				}
+				while (iThreadLocal < 32 || iThreadLocal % 32);
+
+				NMib::NAtomic::TCAtomic<umint> ThreadID{0};
+				umint Value = 0x12345678;
+				CEvent ThreadReady;
+				CEvent EndThread;
+				auto pThread = CThreadObject::fs_StartThread
+					(
+						[&](CThreadObject *_pThread) -> aint
+						{
+							ThreadID = NMib::NSys::fg_Thread_GetCurrentUID();
+							ThreadReady.f_SetSignaled();
+							EndThread.f_Wait();
+							return 0;
+						}
+						, "Set another thread's value with a destructor"
+					)
+				;
+
+				ThreadReady.f_Wait();
+				NMib::NSys::fg_Thread_SetLocalDestructor(ThreadID, iThreadLocal, &Value);
+				DMibExpect(s_pDestroyed.f_Load(), ==, nullptr);
+
+				EndThread.f_SetSignaled();
+				pThread->f_Stop();
+				pThread.f_Clear();
+				DMibExpect(s_pDestroyed.f_Load(), ==, (void *)&Value);
+
+				for (umint iLocal = ThreadLocals.f_GetLen(); iLocal-- > 0;)
+					NMib::NSys::fg_Thread_FreeLocalWithDestructor(ThreadLocals[iLocal]);
+			};
+#		endif
+
 			DMibTestSuite("Always created")
 			{
 				for (umint iIteration = 0; iIteration < 10; ++iIteration)
