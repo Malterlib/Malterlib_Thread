@@ -1859,7 +1859,7 @@ namespace NMib::NThread
 	template <typename tf_CFunctionType>
 	auto TCThreadObject<t_CAllocator, t_CStr>::fs_StartThread
 		(
-			DMibReturnsPart() tf_CFunctionType &&_FunctionObject
+			DMibResultHoldsCopyOfArgument tf_CFunctionType &&_FunctionObject
 			, t_CStr const &_Name
 			, EExecutionPriority _Prio
 			, umint _StackSize
@@ -1889,7 +1889,7 @@ namespace NMib::NThread
 	template <typename tf_CFunctionType>
 	auto TCThreadObject<t_CAllocator, t_CStr>::fs_StartThread
 		(
-			DMibReturnsPart() tf_CFunctionType *_pFunctionObject
+			DMibResultHoldsCopyOfArgument tf_CFunctionType *_pFunctionObject
 			, t_CStr const &_Name
 			, EExecutionPriority _Prio
 			, umint _StackSize

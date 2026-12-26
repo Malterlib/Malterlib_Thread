@@ -785,7 +785,7 @@ namespace NMib::NThread
 		template <typename tf_CFunctionType>
 		static auto fs_StartThread
 			(
-				DMibReturnsPart() tf_CFunctionType &&_FunctionObject
+				DMibResultHoldsCopyOfArgument tf_CFunctionType &&_FunctionObject
 				, t_CStr const &_Name
 				, EExecutionPriority _Prio = EExecutionPriority_Normal
 				, umint _StackSize = 0
@@ -798,7 +798,7 @@ namespace NMib::NThread
 		template <typename tf_CFunctionType>
 		static auto fs_StartThread
 			(
-				DMibReturnsPart() tf_CFunctionType *_pFunctionObject
+				DMibResultHoldsCopyOfArgument tf_CFunctionType *_pFunctionObject
 				, t_CStr const &_Name
 				, EExecutionPriority _Prio = EExecutionPriority_Normal
 				, umint _StackSize = 0
